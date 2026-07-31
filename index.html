@@ -1,0 +1,823 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Movie Recommendation System</title>
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #141414;
+            color: white;
+            min-height: 100vh;
+        }
+
+        header {
+            background-color: #1f1f1f;
+            padding: 25px;
+            text-align: center;
+            border-bottom: 2px solid #333;
+        }
+
+        header h1 {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        header p {
+            color: #aaa;
+            font-size: 16px;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1100px;
+            margin: 40px auto;
+        }
+
+        .preferences {
+            background-color: #1f1f1f;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+        }
+
+        .preferences h2 {
+            margin-bottom: 20px;
+        }
+
+        .form-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            margin-bottom: 8px;
+            color: #ccc;
+        }
+
+        select {
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #555;
+            background-color: #292929;
+            color: white;
+            font-size: 15px;
+        }
+
+        .button-container {
+            margin-top: 25px;
+            display: flex;
+            gap: 15px;
+        }
+
+        button {
+            padding: 13px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: bold;
+        }
+
+        .recommend-btn {
+            background-color: #e50914;
+            color: white;
+        }
+
+        .recommend-btn:hover {
+            background-color: #b20710;
+        }
+
+        .random-btn {
+            background-color: #444;
+            color: white;
+        }
+
+        .random-btn:hover {
+            background-color: #555;
+        }
+
+        #message {
+            color: #aaa;
+            margin-bottom: 20px;
+        }
+
+        .movie-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+        }
+
+        .movie-card {
+            background-color: #1f1f1f;
+            border-radius: 12px;
+            overflow: hidden;
+            transition: transform 0.3s;
+        }
+
+        .movie-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .movie-poster {
+            width: 100%;
+            height: 350px;
+            object-fit: cover;
+            background-color: #333;
+        }
+
+        .movie-info {
+            padding: 20px;
+        }
+
+        .movie-title {
+            font-size: 21px;
+            margin-bottom: 10px;
+        }
+
+        .movie-details {
+            color: #aaa;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .movie-rating {
+            color: #ffd700;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+
+        .movie-description {
+            color: #ccc;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .no-results {
+            text-align: center;
+            background-color: #1f1f1f;
+            padding: 40px;
+            border-radius: 10px;
+            color: #aaa;
+        }
+
+        @media (max-width: 800px) {
+
+            .form-container {
+                grid-template-columns: 1fr;
+            }
+
+            .movie-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+        }
+
+        @media (max-width: 500px) {
+
+            .movie-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .button-container {
+                flex-direction: column;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<header>
+
+    <h1>🎬 Movie Recommendation System</h1>
+
+    <p>
+        Find your next favourite movie based on your preferences.
+    </p>
+
+</header>
+
+
+<div class="container">
+
+
+    <!-- User Preferences -->
+
+    <div class="preferences">
+
+        <h2>Choose Your Preferences</h2>
+
+
+        <div class="form-container">
+
+
+            <!-- Genre -->
+
+            <div class="form-group">
+
+                <label for="genre">
+                    Favourite Genre
+                </label>
+
+                <select id="genre">
+
+                    <option value="all">
+                        Any Genre
+                    </option>
+
+                    <option value="Action">
+                        Action
+                    </option>
+
+                    <option value="Comedy">
+                        Comedy
+                    </option>
+
+                    <option value="Drama">
+                        Drama
+                    </option>
+
+                    <option value="Horror">
+                        Horror
+                    </option>
+
+                    <option value="Romance">
+                        Romance
+                    </option>
+
+                    <option value="Science Fiction">
+                        Science Fiction
+                    </option>
+
+                    <option value="Animation">
+                        Animation
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <!-- Rating -->
+
+            <div class="form-group">
+
+                <label for="rating">
+                    Minimum Rating
+                </label>
+
+                <select id="rating">
+
+                    <option value="0">
+                        Any Rating
+                    </option>
+
+                    <option value="7">
+                        7.0+
+                    </option>
+
+                    <option value="8">
+                        8.0+
+                    </option>
+
+                    <option value="9">
+                        9.0+
+
+                </select>
+
+            </div>
+
+
+            <!-- Mood -->
+
+            <div class="form-group">
+
+                <label for="mood">
+                    Your Mood
+                </label>
+
+                <select id="mood">
+
+                    <option value="all">
+                        Any Mood
+                    </option>
+
+                    <option value="funny">
+                        I want to laugh 
+                    </option>
+
+                    <option value="scary">
+                        I want to be scared 
+                    </option>
+
+                    <option value="romantic">
+                        I want romance 
+                    </option>
+
+                    <option value="exciting">
+                        I want excitement 
+                    </option>
+
+                    <option value="emotional">
+                        I want something emotional 
+                    </option>
+
+                </select>
+
+            </div>
+
+        </div>
+
+
+        <div class="button-container">
+
+            <button
+                class="recommend-btn"
+                onclick="recommendMovies()">
+
+                 Recommend Movies
+
+            </button>
+
+
+            <button
+                class="random-btn"
+                onclick="randomMovie()">
+
+                 Randomize Recommendation
+
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- Results -->
+
+    <h2 id="resultsTitle">
+        Recommended Movies
+    </h2>
+
+    <br>
+
+    <p id="message">
+        Choose your preferences to find movies.
+    </p>
+
+
+    <div
+        id="movieGrid"
+        class="movie-grid">
+
+    </div>
+
+
+</div>
+
+
+
+<script>
+
+
+// Movie Database
+
+const movies = [
+
+    {
+        title: "Inception",
+
+        genre: "Science Fiction",
+
+        rating: 8.8,
+
+        year: 2010,
+
+        mood: ["exciting", "emotional"],
+
+        description:
+        "A skilled thief who steals secrets through dreams is given a chance to erase his criminal past by planting an idea in someone's mind.",
+
+        poster:
+        "https://image.tmdb.org/t/p/w500/oYuLEt3zVCKq57qu2F8dT7NIa6f.jpg"
+    },
+
+
+    {
+        title: "The Dark Knight",
+
+        genre: "Action",
+
+        rating: 9.0,
+
+        year: 2008,
+
+        mood: ["exciting", "emotional"],
+
+        description:
+        "Batman faces his greatest challenge when the dangerous Joker brings chaos to Gotham City.",
+
+        poster:
+        "https://image.tmdb.org/t/p/w500/qJ2tW6WMUDux911r6m7haRef0WH.jpg"
+    },
+
+
+    {
+        title: "The Hangover",
+
+        genre: "Comedy",
+
+        rating: 7.7,
+
+        year: 2009,
+
+        mood: ["funny"],
+
+        description:
+        "Three friends wake up after a wild bachelor party with no memory of what happened and must find their missing friend.",
+
+        poster:
+        "https://image.tmdb.org/t/p/w500/uluhlXubGu1VxU63X9VHCLWDAYP.jpg"
+    },
+
+
+    {
+        title: "Interstellar",
+
+        genre: "Science Fiction",
+
+        rating: 8.7,
+
+        year: 2014,
+
+        mood: ["emotional", "exciting"],
+
+        description:
+        "A team of explorers travels through a wormhole in space in search of a new home for humanity.",
+
+        poster:
+        "https://image.tmdb.org/t/p/w500/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg"
+    },
+
+
+    {
+        title: "The Conjuring",
+
+        genre: "Horror",
+
+        rating: 7.5,
+
+        year: 2013,
+
+        mood: ["scary"],
+
+        description:
+        "Paranormal investigators help a family experiencing terrifying supernatural events in their new home.",
+
+        poster:
+        "https://image.tmdb.org/t/p/w500/wVYREutTvI2tmxr6ujrHT704wGF.jpg"
+    },
+
+
+    {
+        title: "Titanic",
+
+        genre: "Romance",
+
+        rating: 7.9,
+
+        year: 1997,
+
+        mood: ["romantic", "emotional"],
+
+        description:
+        "A young couple from different social backgrounds fall in love aboard the legendary RMS Titanic.",
+
+        poster:
+        "https://image.tmdb.org/t/p/w500/9xjZS2rlVxm8SFx8kPC3aIGCOYQ.jpg"
+    },
+
+
+    {
+        title: "La La Land",
+
+        genre: "Romance",
+
+        rating: 8.0,
+
+        year: 2016,
+
+        mood: ["romantic", "emotional"],
+
+        description:
+        "An aspiring actress and a jazz musician fall in love while pursuing their dreams in Los Angeles.",
+
+        poster:
+        "https://image.tmdb.org/t/p/w500/uDO8zWDhfWwoFdKS4fzkUJt0Rf0.jpg"
+    },
+
+
+    {
+        title: "Toy Story",
+
+        genre: "Animation",
+
+        rating: 8.3,
+
+        year: 1995,
+
+        mood: ["funny", "emotional"],
+
+        description:
+        "A group of toys come to life when humans are not around, but their friendship is tested when a new toy arrives.",
+
+        poster:
+        "https://image.tmdb.org/t/p/w500/uXDfjJbdP4ijW5hWSBrPrlKpxab.jpg"
+    },
+
+
+    {
+        title: "The Notebook",
+
+        genre: "Romance",
+
+        rating: 7.8,
+
+        year: 2004,
+
+        mood: ["romantic", "emotional"],
+
+        description:
+        "A timeless love story about two people whose relationship survives separation, social differences, and the passage of time.",
+
+        poster:
+        "https://image.tmdb.org/t/p/w500/rNzQyW4f8B8cQeg7D8Q5VZl6qzA.jpg"
+    },
+
+
+    {
+        title: "Avengers: Endgame",
+
+        genre: "Action",
+
+        rating: 8.4,
+
+        year: 2019,
+
+        mood: ["exciting", "emotional"],
+
+        description:
+        "The Avengers attempt to reverse the devastating events caused by Thanos and save the universe.",
+
+        poster:
+        "https://image.tmdb.org/t/p/w500/or06FN3Dka5tukK1e9sl16pB3iy.jpg"
+    }
+
+];
+
+
+
+// Recommend Movies Function
+
+function recommendMovies() {
+
+
+    // Get user preferences
+
+    const selectedGenre =
+        document.getElementById("genre").value;
+
+    const selectedRating =
+        parseFloat(
+            document.getElementById("rating").value
+        );
+
+    const selectedMood =
+        document.getElementById("mood").value;
+
+
+    // Filter movies
+
+    const recommendedMovies =
+        movies.filter(movie => {
+
+
+            // Check genre
+
+            const genreMatch =
+                selectedGenre === "all" ||
+                movie.genre === selectedGenre;
+
+
+            // Check rating
+
+            const ratingMatch =
+                movie.rating >= selectedRating;
+
+
+            // Check mood
+
+            const moodMatch =
+                selectedMood === "all" ||
+                movie.mood.includes(selectedMood);
+
+
+            return (
+                genreMatch &&
+                ratingMatch &&
+                moodMatch
+            );
+
+        });
+
+
+    // Display results
+
+    displayMovies(recommendedMovies);
+
+
+}
+
+
+
+// Display Movies Function
+
+function displayMovies(movieList) {
+
+
+    const movieGrid =
+        document.getElementById("movieGrid");
+
+
+    const message =
+        document.getElementById("message");
+
+
+    movieGrid.innerHTML = "";
+
+
+    // No movies found
+
+    if (movieList.length === 0) {
+
+        message.textContent =
+            "No movies matched your preferences. Try changing your filters.";
+
+        movieGrid.innerHTML = `
+            <div class="no-results">
+
+                <h2>
+                     No Movies Found
+                </h2>
+
+                <br>
+
+                <p>
+                    Try selecting different preferences.
+                </p>
+
+            </div>
+        `;
+
+        return;
+
+    }
+
+
+    // Display number of results
+
+    message.textContent =
+        "Found " +
+        movieList.length +
+        " movie recommendation(s) for you!";
+
+
+    // Create movie cards
+
+    movieList.forEach(movie => {
+
+
+        const movieCard =
+            document.createElement("div");
+
+
+        movieCard.className =
+            "movie-card";
+
+
+        movieCard.innerHTML = `
+
+            <img
+                src="${movie.poster}"
+                alt="${movie.title}"
+                class="movie-poster"
+                onerror="this.style.display='none'"
+            >
+
+
+            <div class="movie-info">
+
+                <h3 class="movie-title">
+                    ${movie.title}
+                </h3>
+
+
+                <p class="movie-details">
+
+                    ${movie.genre}
+                    |
+                    ${movie.year}
+
+                </p>
+
+
+                <p class="movie-rating">
+
+                    ⭐ ${movie.rating}/10
+
+                </p>
+
+
+                <p class="movie-description">
+
+                    ${movie.description}
+
+                </p>
+
+            </div>
+
+        `;
+
+
+        movieGrid.appendChild(movieCard);
+
+    });
+
+}
+
+
+
+// Random Movie Function
+
+function randomMovie() {
+
+
+    // Select random movie
+
+    const randomIndex =
+        Math.floor(
+            Math.random() * movies.length
+        );
+
+
+    const selectedMovie =
+        movies[randomIndex];
+
+
+    // Display selected movie
+
+    displayMovies([selectedMovie]);
+
+
+    document.getElementById("message").textContent =
+        "🎲 Here's a random movie recommendation for you!";
+
+}
+
+
+
+// Display all movies when page loads
+
+displayMovies(movies);
+
+</script>
+
+
+</body>
+
+</html>
+```
